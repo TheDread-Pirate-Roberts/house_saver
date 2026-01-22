@@ -1,0 +1,38 @@
+<% goal_amount = goal.goal_amount.to_f %>
+<% current_total = current_total.to_f %>
+<% progress = goal_amount.positive? ? [(current_total / goal_amount) * 100, 100].min : 0 %>
+
+<section class="grid gap-6 rounded-3xl border border-slate-800 bg-slate-900/60 p-6 shadow-xl shadow-slate-950/40">
+  <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div>
+      <p class="text-sm text-slate-400">Current balance</p>
+      <p class="text-3xl font-semibold text-white"><%= number_to_currency(current_total) %></p>
+    </div>
+    <div>
+      <p class="text-sm text-slate-400">Goal amount</p>
+      <p class="text-3xl font-semibold text-emerald-300"><%= number_to_currency(goal_amount) %></p>
+    </div>
+    <div>
+      <p class="text-sm text-slate-400">Progress</p>
+      <p class="text-3xl font-semibold text-sky-300"><%= number_to_percentage(progress, precision: 1) %></p>
+    </div>
+  </div>
+
+  <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+    <div class="h-full rounded-full bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400" style="width: <%= progress %>%"></div>
+  </div>
+
+  <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <div class="max-w-xl text-sm text-slate-400">
+      Keep your goal amount realistic and let simulated events show how major changes affect the finish line.
+    </div>
+    <%= form_with model: goal, class: "flex w-full flex-col gap-3 md:w-auto md:flex-row", data: { turbo_stream: true } do |form| %>
+      <div class="flex flex-1 flex-col gap-1">
+        <%= form.label :goal_amount, "Update goal amount", class: "text-xs uppercase tracking-wide text-slate-500" %>
+        <%= form.number_field :goal_amount, step: 0.01, min: 0, class: "w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/30" %>
+      </div>
+      <%= form.submit "Save goal", class: "rounded-xl bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/30 transition hover:bg-sky-400" %>
+    <% end %>
+  </div>
+</section>
+

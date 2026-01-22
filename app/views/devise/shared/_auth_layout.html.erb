@@ -1,0 +1,16 @@
+<div class="min-h-screen bg-slate-950 text-slate-100">
+  <div class="mx-auto flex min-h-screen w-full max-w-6xl items-center justify-center px-6 py-12">
+    <div class="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/70 p-8 shadow-2xl shadow-slate-950/50">
+      <div class="mb-6">
+        <p class="text-xs uppercase tracking-[0.3em] text-slate-500">House Saver</p>
+        <h1 class="mt-2 text-2xl font-semibold text-white"><%= title %></h1>
+        <% if defined?(subtitle) && subtitle.present? %>
+          <p class="mt-2 text-sm text-slate-400"><%= subtitle %></p>
+        <% end %>
+      </div>
+
+      <%= yield %>
+    </div>
+  </div>
+</div>
+

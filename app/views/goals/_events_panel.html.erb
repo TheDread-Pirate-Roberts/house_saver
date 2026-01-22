@@ -1,0 +1,107 @@
+<% events_json = events.map { |event| { date: event.date.iso8601, txn: event.txn.to_f, sim: event.sim } } %>
+
+<section class="grid gap-6 rounded-3xl border border-slate-800 bg-slate-900/40 p-6">
+  <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div>
+      <h2 class="text-xl font-semibold text-white">Events timeline</h2>
+      <p class="text-sm text-slate-400">Track cash flow and simulate future changes.</p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <div data-controller="modal" class="relative">
+        <button class="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-200 transition hover:border-sky-400 hover:text-sky-200" data-action="click->modal#open">
+          View chart
+        </button>
+        <div data-modal-target="container" class="fixed inset-0 z-40 hidden items-center justify-center">
+          <div class="absolute inset-0 bg-slate-950/80" data-action="click->modal#close"></div>
+          <div class="relative z-10 w-[min(95vw,880px)] rounded-3xl border border-slate-800 bg-slate-950 p-6 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-white">Velocity projection</h3>
+              <button class="text-slate-400 transition hover:text-white" data-action="click->modal#close">Close</button>
+            </div>
+            <div class="mt-6" data-controller="goal-chart"
+              data-goal-chart-events-value="<%= events_json.to_json %>"
+              data-goal-chart-goal-amount-value="<%= goal.goal_amount.to_f %>">
+              <canvas data-goal-chart-target="canvas" class="h-72 w-full"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div data-controller="modal" class="relative">
+        <button class="rounded-xl bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-400/30 transition hover:bg-emerald-300" data-action="click->modal#open">
+          Add event
+        </button>
+        <div data-modal-target="container" class="fixed inset-0 z-40 hidden items-center justify-center">
+          <div class="absolute inset-0 bg-slate-950/80" data-action="click->modal#close"></div>
+          <div class="relative z-10 w-[min(95vw,520px)] rounded-3xl border border-slate-800 bg-slate-950 p-6 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-white">Add a new event</h3>
+              <button class="text-slate-400 transition hover:text-white" data-action="click->modal#close">Close</button>
+            </div>
+            <%= form_with model: [goal, Event.new], class: "mt-6 flex flex-col gap-4",
+              data: { controller: "event-form", action: "turbo:submit-end->event-form#afterSubmit", turbo_stream: true } do |form| %>
+              <div class="grid gap-4 md:grid-cols-2">
+                <div class="flex flex-col gap-1">
+                  <%= form.label :date, class: "text-xs uppercase tracking-wide text-slate-500" %>
+                  <%= form.date_field :date, class: "rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-300/20", value: Date.current %>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <%= form.label :txn, "Txn amount", class: "text-xs uppercase tracking-wide text-slate-500" %>
+                  <%= form.number_field :txn, step: 0.01, class: "rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-300/20", placeholder: "e.g. 250 or -100" %>
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-sm text-slate-300">
+                <%= form.check_box :sim, class: "h-4 w-4 rounded border-slate-600 bg-slate-900 text-emerald-400 focus:ring-emerald-300/30" %>
+                Simulated event (does not reflect actual savings)
+              </label>
+              <%= form.submit "Add event", class: "rounded-xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-400/30 transition hover:bg-emerald-300" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-2xl border border-slate-800">
+    <table class="min-w-full divide-y divide-slate-800 text-sm">
+      <thead class="bg-slate-900/80 text-left text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-3">Date</th>
+          <th class="px-4 py-3">Txn</th>
+          <th class="px-4 py-3">Type</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800 bg-slate-950/40">
+        <% if events.empty? %>
+          <tr>
+            <td colspan="4" class="px-4 py-6 text-center text-slate-500">
+              No events yet. Add your first deposit or simulation.
+            </td>
+          </tr>
+        <% else %>
+          <% events.each do |event| %>
+            <tr class="hover:bg-slate-900/60">
+              <td class="px-4 py-3 text-slate-200"><%= event.date.strftime("%b %d, %Y") %></td>
+              <td class="px-4 py-3 font-semibold <%= event.txn.to_f >= 0 ? "text-emerald-300" : "text-rose-300" %>">
+                <%= number_to_currency(event.txn) %>
+              </td>
+              <td class="px-4 py-3">
+                <span class="rounded-full border border-slate-700 px-2 py-1 text-xs text-slate-300">
+                  <%= event.sim ? "Simulated" : "Actual" %>
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <%= button_to "Remove", goal_event_path(goal, event), method: :delete,
+                  class: "text-xs text-slate-500 transition hover:text-rose-300",
+                  form: { data: { turbo_stream: true } } %>
+              </td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>
+

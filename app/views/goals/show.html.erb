@@ -1,0 +1,20 @@
+<div class="min-h-screen w-full bg-slate-950 text-slate-100">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10">
+    <header class="flex flex-col gap-2">
+      <p class="text-sm uppercase tracking-[0.3em] text-slate-400">House Saver</p>
+      <h1 class="text-4xl font-semibold text-white">Goal control center</h1>
+      <p class="max-w-2xl text-slate-300">
+        Track your savings velocity, simulate moves, and project the path to your goal.
+      </p>
+    </header>
+
+    <%= turbo_frame_tag "goal_summary" do %>
+      <%= render "summary", goal: @goal, events: @events, current_total: @current_total %>
+    <% end %>
+
+    <%= turbo_frame_tag "goal_events" do %>
+      <%= render "events_panel", goal: @goal, events: @events %>
+    <% end %>
+  </div>
+</div>
+

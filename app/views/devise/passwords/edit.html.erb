@@ -1,0 +1,25 @@
+<%= render "devise/shared/auth_layout", title: "Choose a new password", subtitle: "Set a fresh password for your account." do %>
+  <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put, class: "space-y-4" }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <%= f.hidden_field :reset_password_token %>
+
+    <div>
+      <%= f.label :password, "New password", class: "text-xs uppercase tracking-wide text-slate-500" %>
+      <% if @minimum_password_length %>
+        <p class="mt-1 text-xs text-slate-500"><%= @minimum_password_length %> characters minimum</p>
+      <% end %>
+      <%= f.password_field :password, autofocus: true, autocomplete: "new-password",
+        class: "mt-2 w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/30" %>
+    </div>
+
+    <div>
+      <%= f.label :password_confirmation, "Confirm new password", class: "text-xs uppercase tracking-wide text-slate-500" %>
+      <%= f.password_field :password_confirmation, autocomplete: "new-password",
+        class: "mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/30" %>
+    </div>
+
+    <%= f.submit "Change my password", class: "w-full rounded-xl bg-emerald-400 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-emerald-400/30 transition hover:bg-emerald-300" %>
+  <% end %>
+
+  <%= render "devise/shared/links" %>
+<% end %>
