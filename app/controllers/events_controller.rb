@@ -127,9 +127,8 @@ class EventsController < ApplicationController
     @simulated_total = @events.where(sim: true).sum(:txn)
     @projected_total = @actual_total + @simulated_total
     @actual_velocity_monthly = calculate_monthly_velocity(actual_events)
-    projected_velocity_monthly = calculate_monthly_velocity(@events)
     @actual_projected_goal_date = calculate_projected_goal_date(@actual_velocity_monthly, @actual_total)
-    @projected_goal_date = calculate_projected_goal_date(projected_velocity_monthly, @projected_total)
+    @projected_goal_date = calculate_projected_goal_date(@actual_velocity_monthly, @projected_total)
     @projected_goal_delta_days = calculate_goal_delta_days(@actual_projected_goal_date, @projected_goal_date)
   end
 
