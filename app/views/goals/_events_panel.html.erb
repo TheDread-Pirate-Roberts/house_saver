@@ -64,13 +64,14 @@
   </div>
 
   <div class="overflow-hidden rounded-2xl border border-slate-800">
+    <div class="px-2 sm:px-3">
     <table class="min-w-full divide-y divide-slate-800 text-sm">
       <thead class="bg-slate-900/80 text-left text-xs uppercase tracking-wide text-slate-500">
         <tr>
-          <th class="px-4 py-3">Date</th>
-          <th class="px-4 py-3">Txn</th>
-          <th class="px-4 py-3">Type</th>
-          <th class="px-4 py-3"></th>
+          <th class="px-3 py-2 sm:px-4 sm:py-3">Date</th>
+          <th class="px-3 py-2 sm:px-4 sm:py-3">Txn</th>
+          <th class="px-3 py-2 sm:px-4 sm:py-3">Type</th>
+          <th class="px-3 py-2 sm:px-4 sm:py-3"></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-800 bg-slate-950/40">
@@ -83,25 +84,71 @@
         <% else %>
           <% events.each do |event| %>
             <tr class="hover:bg-slate-900/60">
-              <td class="px-4 py-3 text-slate-200"><%= event.date.strftime("%b %d, %Y") %></td>
-              <td class="px-4 py-3 font-semibold <%= event.txn.to_f >= 0 ? "text-emerald-300" : "text-rose-300" %>">
+              <td class="px-3 py-2 sm:px-4 sm:py-3 text-slate-200"><%= event.date.strftime("%b %-d") %></td>
+              <td class="px-3 py-2 sm:px-4 sm:py-3 font-semibold <%= event.txn.to_f >= 0 ? "text-emerald-300" : "text-rose-300" %>">
                 <%= number_to_currency(event.txn) %>
               </td>
-              <td class="px-4 py-3">
+              <td class="px-3 py-2 sm:px-4 sm:py-3">
                 <span class="rounded-full border border-slate-700 px-2 py-1 text-xs text-slate-300">
                   <%= event.sim ? "Simulated" : "Actual" %>
                 </span>
               </td>
-              <td class="px-4 py-3 text-right">
-                <%= button_to "Remove", goal_event_path(goal, event), method: :delete,
-                  class: "text-xs text-slate-500 transition hover:text-rose-300",
-                  form: { data: { turbo_stream: true } } %>
+              <td class="px-3 py-2 sm:px-4 sm:py-3 text-right">
+                <div class="flex items-center justify-end gap-2 sm:gap-3">
+                  <div data-controller="modal" class="relative">
+                    <button class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-800 text-slate-300 transition hover:border-sky-400 hover:text-sky-200 sm:h-9 sm:w-9" data-action="click->modal#open" aria-label="Edit event">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z" />
+                      </svg>
+                    </button>
+                    <div data-modal-target="container" class="fixed inset-0 z-40 hidden items-center justify-center">
+                      <div class="absolute inset-0 bg-slate-950/80" data-action="click->modal#close"></div>
+                      <div class="relative z-10 w-[min(95vw,520px)] rounded-3xl border border-slate-800 bg-slate-950 p-6 shadow-2xl">
+                        <div class="flex items-center justify-between">
+                          <h3 class="text-lg font-semibold text-white">Edit event</h3>
+                          <button class="text-slate-400 transition hover:text-white" data-action="click->modal#close">Close</button>
+                        </div>
+                        <%= form_with model: [goal, event], class: "mt-6 flex flex-col gap-4",
+                          data: { controller: "event-form", action: "turbo:submit-end->event-form#afterSubmit", turbo_stream: true } do |form| %>
+                          <div class="grid gap-4 md:grid-cols-2">
+                            <div class="flex flex-col gap-1">
+                              <%= form.label :date, class: "text-xs uppercase tracking-wide text-slate-500" %>
+                              <%= form.date_field :date, class: "rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-300/20" %>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                              <%= form.label :txn, "Txn amount", class: "text-xs uppercase tracking-wide text-slate-500" %>
+                              <%= form.number_field :txn, step: 0.01, class: "rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:border-sky-300 focus:outline-none focus:ring-2 focus:ring-sky-300/20" %>
+                            </div>
+                          </div>
+                          <label class="flex items-center gap-2 text-sm text-slate-300">
+                            <%= form.check_box :sim, class: "h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-400 focus:ring-sky-300/30" %>
+                            Simulated event
+                          </label>
+                          <%= form.submit "Save changes", class: "rounded-md bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/30 transition hover:bg-sky-400" %>
+                        <% end %>
+                      </div>
+                    </div>
+                  </div>
+                  <%= button_to goal_event_path(goal, event), method: :delete,
+                    class: "inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-800 text-slate-300 transition hover:border-rose-400 hover:text-rose-300 sm:h-9 sm:w-9",
+                    form: { data: { turbo_stream: true } } do %>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
+                      <path d="M3 6h18" />
+                      <path d="M8 6V4h8v2" />
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                      <path d="M10 11v6" />
+                      <path d="M14 11v6" />
+                    </svg>
+                  <% end %>
+                </div>
               </td>
             </tr>
           <% end %>
         <% end %>
       </tbody>
     </table>
+    </div>
   </div>
 </section>
 

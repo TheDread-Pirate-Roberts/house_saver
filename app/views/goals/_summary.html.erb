@@ -1,25 +1,80 @@
 <% goal_amount = goal.goal_amount.to_f %>
-<% current_total = current_total.to_f %>
-<% progress = goal_amount.positive? ? [(current_total / goal_amount) * 100, 100].min : 0 %>
+<% actual_total = actual_total.to_f %>
+<% simulated_total = simulated_total.to_f %>
+<% projected_total = projected_total.to_f %>
+<% actual_velocity_monthly = actual_velocity_monthly.presence %>
+<% projected_goal_date = projected_goal_date.presence %>
+<% actual_progress = goal_amount.positive? ? [(actual_total / goal_amount) * 100, 100].min : 0 %>
+<% projected_progress = goal_amount.positive? ? [(projected_total / goal_amount) * 100, 100].min : 0 %>
+<% actual_progress = [[actual_progress, 0].max, 100].min %>
+<% projected_progress = [[projected_progress, 0].max, 100].min %>
 
 <section class="grid gap-6 rounded-3xl border border-slate-800 bg-slate-900/60 p-6 shadow-xl shadow-slate-950/40">
-  <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+  <div class="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
     <div>
-      <p class="text-sm text-slate-400">Current balance</p>
-      <p class="text-3xl font-semibold text-white"><%= number_to_currency(current_total) %></p>
+      <p class="text-sm text-slate-400">Current balance (actual)</p>
+      <p class="text-3xl font-semibold text-white"><%= number_to_currency(actual_total) %></p>
     </div>
     <div>
       <p class="text-sm text-slate-400">Goal amount</p>
       <p class="text-3xl font-semibold text-emerald-300"><%= number_to_currency(goal_amount) %></p>
     </div>
     <div>
-      <p class="text-sm text-slate-400">Progress</p>
-      <p class="text-3xl font-semibold text-sky-300"><%= number_to_percentage(progress, precision: 1) %></p>
+      <p class="text-sm text-slate-400">Progress (actual)</p>
+      <p class="text-3xl font-semibold text-sky-300"><%= number_to_percentage(actual_progress, precision: 1) %></p>
+    </div>
+    <div>
+      <p class="text-sm text-slate-400">Savings velocity</p>
+      <p class="text-3xl font-semibold text-amber-300">
+        <% if actual_velocity_monthly.present? %>
+          <%= number_to_currency(actual_velocity_monthly) %><span class="text-base text-slate-400">/mo</span>
+        <% else %>
+          <span class="text-base text-slate-500">Not enough data</span>
+        <% end %>
+      </p>
     </div>
   </div>
 
-  <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-    <div class="h-full rounded-full bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400" style="width: <%= progress %>%"></div>
+  <div class="mt-2 flex flex-wrap gap-6">
+    <div>
+      <p class="text-sm text-slate-400">Simulated delta</p>
+      <p class="text-3xl font-semibold text-amber-200"><%= number_to_currency(simulated_total) %></p>
+    </div>
+    <div>
+      <p class="text-sm text-slate-400">Projected balance</p>
+      <p class="text-3xl font-semibold text-emerald-200"><%= number_to_currency(projected_total) %></p>
+    </div>
+    <div>
+      <p class="text-sm text-slate-400">Projected goal date</p>
+      <p class="text-3xl font-semibold text-slate-100">
+        <% if projected_goal_date.present? %>
+          <%= projected_goal_date.strftime("%b %-d, %Y") %>
+        <% else %>
+          <span class="text-base text-slate-500">Not enough data</span>
+        <% end %>
+      </p>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-4 text-xs text-slate-400">
+    <div>
+      <div class="flex items-center justify-between uppercase tracking-wide">
+        <span>Actual</span>
+        <span><%= number_to_percentage(actual_progress, precision: 0) %></span>
+      </div>
+      <div class="mt-2 w-full overflow-hidden rounded-full bg-slate-800" style="height: 12px;">
+        <div class="h-full rounded-full" style="width: <%= actual_progress %>%; background: linear-gradient(90deg,#0ea5e9,#22d3ee,#34d399);"></div>
+      </div>
+    </div>
+    <div>
+      <div class="flex items-center justify-between uppercase tracking-wide">
+        <span>Projected</span>
+        <span><%= number_to_percentage(projected_progress, precision: 0) %></span>
+      </div>
+      <div class="mt-2 w-full overflow-hidden rounded-full bg-slate-800" style="height: 12px;">
+        <div class="h-full rounded-full" style="width: <%= projected_progress %>%; background: linear-gradient(90deg,rgba(251,191,36,.5),rgba(252,211,77,.5),rgba(52,211,153,.6));"></div>
+      </div>
+    </div>
   </div>
 
   <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -31,8 +86,7 @@
         <%= form.label :goal_amount, "Update goal amount", class: "text-xs uppercase tracking-wide text-slate-500" %>
         <%= form.number_field :goal_amount, step: 0.01, min: 0, class: "w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/30" %>
       </div>
-      <%= form.submit "Save goal", class: "rounded-xl bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/30 transition hover:bg-sky-400" %>
+      <%= form.submit "Save goal", class: "bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/30 transition hover:bg-sky-400 self-start w-auto", style: "border-radius: 12px;" %>
     <% end %>
   </div>
 </section>
-

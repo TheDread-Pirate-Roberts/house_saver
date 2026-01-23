@@ -9,7 +9,14 @@
     </header>
 
     <%= turbo_frame_tag "goal_summary" do %>
-      <%= render "summary", goal: @goal, events: @events, current_total: @current_total %>
+      <%= render "summary",
+        goal: @goal,
+        events: @events,
+        actual_total: @actual_total,
+        simulated_total: @simulated_total,
+        projected_total: @projected_total,
+        actual_velocity_monthly: @actual_velocity_monthly,
+        projected_goal_date: @projected_goal_date %>
     <% end %>
 
     <%= turbo_frame_tag "goal_events" do %>

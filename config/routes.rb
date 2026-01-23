@@ -14,7 +14,7 @@ Rails.application.routes.draw do
   get "dashboard" => "goals#dashboard", as: :dashboard
 
   resources :goals, only: [:show, :update] do
-    resources :events, only: [:create, :destroy]
+    resources :events, only: [:create, :update, :destroy]
   end
 
   root "goals#dashboard"
