@@ -56,13 +56,18 @@
         <% end %>
       </p>
       <% if projected_goal_date.present? && actual_projected_goal_date.present? %>
+        <% delta_days = projected_goal_delta_days.to_i %>
         <p class="mt-1 text-xs text-slate-500">
           Actual: <%= actual_projected_goal_date.strftime("%b %-d, %Y") %>
-          <% if projected_goal_delta_days.present? %>
-            <span class="ml-2 <%= projected_goal_delta_days.positive? ? "text-rose-300" :"text-emerald-300" %>">
-              Delta <%= projected_goal_delta_days.positive? ? "-" : "+" %><%= projected_goal_delta_days.abs %> days
-            </span>
-          <% end %>
+          <span class="ml-2 <%= delta_days.positive? ? "text-rose-300" : delta_days.negative? ? "text-emerald-300" : "text-slate-400" %>">
+            <% if delta_days.positive? %>
+              <%= delta_days %> days later
+            <% elsif delta_days.negative? %>
+              <%= delta_days.abs %> days sooner
+            <% else %>
+              No change
+            <% end %>
+          </span>
         </p>
       <% end %>
     </div>
