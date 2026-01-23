@@ -4,6 +4,8 @@
 <% projected_total = projected_total.to_f %>
 <% actual_velocity_monthly = actual_velocity_monthly.presence %>
 <% projected_goal_date = projected_goal_date.presence %>
+<% actual_projected_goal_date = actual_projected_goal_date.presence %>
+<% projected_goal_delta_days = projected_goal_delta_days.presence %>
 <% actual_progress = goal_amount.positive? ? [(actual_total / goal_amount) * 100, 100].min : 0 %>
 <% projected_progress = goal_amount.positive? ? [(projected_total / goal_amount) * 100, 100].min : 0 %>
 <% actual_progress = [[actual_progress, 0].max, 100].min %>
@@ -53,6 +55,16 @@
           <span class="text-base text-slate-500">Not enough data</span>
         <% end %>
       </p>
+      <% if projected_goal_date.present? && actual_projected_goal_date.present? %>
+        <p class="mt-1 text-xs text-slate-500">
+          Actual: <%= actual_projected_goal_date.strftime("%b %-d, %Y") %>
+          <% if projected_goal_delta_days.present? %>
+            <span class="ml-2 <%= projected_goal_delta_days.positive? ? "text-emerald-300" : "text-rose-300" %>">
+              <%= projected_goal_delta_days.positive? ? "+" : "" %><%= projected_goal_delta_days %> days
+            </span>
+          <% end %>
+        </p>
+      <% end %>
     </div>
   </div>
 

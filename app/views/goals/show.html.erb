@@ -16,7 +16,9 @@
         simulated_total: @simulated_total,
         projected_total: @projected_total,
         actual_velocity_monthly: @actual_velocity_monthly,
-        projected_goal_date: @projected_goal_date %>
+        actual_projected_goal_date: @actual_projected_goal_date,
+        projected_goal_date: @projected_goal_date,
+        projected_goal_delta_days: @projected_goal_delta_days %>
     <% end %>
 
     <%= turbo_frame_tag "goal_events" do %>

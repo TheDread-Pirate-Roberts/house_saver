@@ -28,7 +28,9 @@ class GoalsController < ApplicationController
                 simulated_total: @simulated_total,
                 projected_total: @projected_total,
                 actual_velocity_monthly: @actual_velocity_monthly,
-                projected_goal_date: @projected_goal_date
+                actual_projected_goal_date: @actual_projected_goal_date,
+                projected_goal_date: @projected_goal_date,
+                projected_goal_delta_days: @projected_goal_delta_days
               }
             ),
             turbo_stream.update(
@@ -60,7 +62,9 @@ class GoalsController < ApplicationController
     @projected_total = @actual_total + @simulated_total
     @actual_velocity_monthly = calculate_monthly_velocity(actual_events)
     projected_velocity_monthly = calculate_monthly_velocity(@events)
+    @actual_projected_goal_date = calculate_projected_goal_date(@actual_velocity_monthly, @actual_total)
     @projected_goal_date = calculate_projected_goal_date(projected_velocity_monthly, @projected_total)
+    @projected_goal_delta_days = calculate_goal_delta_days(@actual_projected_goal_date, @projected_goal_date)
   end
 
   def goal_params
@@ -92,6 +96,12 @@ class GoalsController < ApplicationController
 
     days_to_goal = (remaining / daily_velocity).ceil
     Date.current + days_to_goal
+  end
+
+  def calculate_goal_delta_days(actual_date, projected_date)
+    return nil if actual_date.blank? || projected_date.blank?
+
+    (projected_date - actual_date).to_i
   end
 end
 
