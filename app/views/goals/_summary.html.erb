@@ -81,12 +81,14 @@
     <div class="max-w-xl text-sm text-slate-400">
       Keep your goal amount realistic and let simulated events show how major changes affect the finish line.
     </div>
-    <%= form_with model: goal, class: "flex w-full flex-col gap-3 md:w-auto md:flex-row", data: { turbo_stream: true } do |form| %>
+    <%= form_with model: goal, class: "flex w-full flex-col gap-3 md:w-auto md:flex-row md:items-end", data: { turbo_stream: true } do |form| %>
       <div class="flex flex-1 flex-col gap-1">
         <%= form.label :goal_amount, "Update goal amount", class: "text-xs uppercase tracking-wide text-slate-500" %>
         <%= form.number_field :goal_amount, step: 0.01, min: 0, class: "w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-white focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/30" %>
       </div>
-      <%= form.submit "Save goal", class: "bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/30 transition hover:bg-sky-400 self-start w-auto", style: "border-radius: 12px;" %>
+      <div class="md:pt-6">
+        <%= form.submit "Save goal", class: "bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/30 transition hover:bg-sky-400 w-auto", style: "border-radius: 12px;" %>
+      </div>
     <% end %>
   </div>
 </section>
