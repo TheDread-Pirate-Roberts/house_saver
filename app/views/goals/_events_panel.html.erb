@@ -21,7 +21,9 @@
             </div>
             <div class="mt-6" data-controller="goal-chart"
               data-goal-chart-events-value="<%= events_json.to_json %>"
-              data-goal-chart-goal-amount-value="<%= goal.goal_amount.to_f %>">
+              data-goal-chart-goal-amount-value="<%= goal.goal_amount.to_f %>"
+              data-goal-chart-paycheck-amount-value="<%= goal.paycheck_amount.to_f %>"
+              data-goal-chart-paycheck-frequency-days-value="<%= goal.paycheck_frequency_days.to_i %>">
               <canvas data-goal-chart-target="canvas" class="h-72 w-full"></canvas>
             </div>
           </div>
@@ -125,7 +127,7 @@
                             <%= form.check_box :sim, class: "h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-400 focus:ring-sky-300/30" %>
                             Simulated event
                           </label>
-                          <%= form.submit "Save changes", class: "rounded-md bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/30 transition hover:bg-sky-400" %>
+                          <%= form.submit "Save changes", class: "rounded-lg bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/30 transition hover:bg-sky-400" %>
                         <% end %>
                       </div>
                     </div>

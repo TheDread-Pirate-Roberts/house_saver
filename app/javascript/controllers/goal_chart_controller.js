@@ -5,7 +5,9 @@ export default class extends Controller {
   static targets = ["canvas"]
   static values = {
     events: Array,
-    goalAmount: Number
+    goalAmount: Number,
+    paycheckAmount: Number,
+    paycheckFrequencyDays: Number
   }
 
   connect() {
@@ -42,7 +44,7 @@ export default class extends Controller {
     const pointColors = points.map((point) => (point.sim ? "#f59e0b" : "#22d3ee"))
 
     const goalAmount = Number(this.goalAmountValue || 0)
-    const projection = this.buildProjection(points, goalAmount)
+    const projection = this.buildProjection(points, goalAmount, events)
 
     let allLabels = [...labels]
     let balanceData = [...totals]
@@ -120,15 +122,13 @@ export default class extends Controller {
     })
   }
 
-  buildProjection(points, goalAmount) {
+  buildProjection(points, goalAmount, events) {
     if (points.length < 2 || goalAmount <= 0) {
       return { labels: [], values: [] }
     }
 
-    const first = points[0]
     const last = points[points.length - 1]
-    const days = Math.max(1, (last.date - first.date) / 86_400_000)
-    const velocityPerDay = (last.total - first.total) / days
+    const velocityPerDay = this.velocityPerDay(events)
 
     if (velocityPerDay <= 0) {
       return { labels: [], values: [] }
@@ -151,6 +151,26 @@ export default class extends Controller {
     }
 
     return { labels, values }
+  }
+
+  velocityPerDay(events) {
+    const cadenceAmount = Number(this.paycheckAmountValue || 0)
+    const cadenceDays = Number(this.paycheckFrequencyDaysValue || 0)
+    if (cadenceAmount > 0 && cadenceDays > 0) {
+      return cadenceAmount / cadenceDays
+    }
+
+    const actualEvents = events.filter((event) => !event.sim)
+    if (actualEvents.length < 2) {
+      return 0
+    }
+
+    const sorted = [...actualEvents].sort((a, b) => a.date - b.date)
+    const first = sorted[0]
+    const last = sorted[sorted.length - 1]
+    const days = Math.max(1, (last.date - first.date) / 86_400_000)
+    const total = sorted.reduce((sum, event) => sum + Math.max(event.txn, 0), 0)
+    return total / days
   }
 }
 

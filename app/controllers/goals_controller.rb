@@ -57,7 +57,12 @@ class GoalsController < ApplicationController
 
   def load_events
     @events = @goal.events.order(date: :asc, created_at: :asc)
-    projection = GoalProjection.call(events: @events, goal_amount: @goal.goal_amount)
+    projection = GoalProjection.call(
+      events: @events,
+      goal_amount: @goal.goal_amount,
+      paycheck_amount: @goal.paycheck_amount,
+      paycheck_frequency_days: @goal.paycheck_frequency_days
+    )
     @actual_total = projection.actual_total
     @simulated_total = projection.simulated_total
     @projected_total = projection.projected_total
@@ -69,7 +74,7 @@ class GoalsController < ApplicationController
   end
 
   def goal_params
-    params.require(:goal).permit(:goal_amount)
+    params.require(:goal).permit(:goal_amount, :paycheck_amount, :paycheck_frequency_days)
   end
 
 end

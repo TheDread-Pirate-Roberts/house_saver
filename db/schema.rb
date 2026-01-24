@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_22_240010) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_23_000000) do
   create_table "events", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.date "date", null: false
@@ -25,6 +25,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_22_240010) do
   create_table "goals", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.decimal "goal_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "paycheck_amount", precision: 12, scale: 2
+    t.integer "paycheck_frequency_days"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["user_id"], name: "index_goals_on_user_id"

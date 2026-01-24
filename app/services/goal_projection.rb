@@ -11,10 +11,11 @@ class GoalProjection
     keyword_init: true
   )
 
-  def self.call(events:, goal_amount:, today: Date.current)
+  def self.call(events:, goal_amount:, paycheck_amount: nil, paycheck_frequency_days: nil, today: Date.current)
     events = events.to_a
-    actual_stats = actual_metrics(events, goal_amount, today, include_sim: false)
-    projected_stats = actual_metrics(events, goal_amount, today, include_sim: true)
+    cadence_velocity = cadence_velocity_daily(paycheck_amount, paycheck_frequency_days)
+    actual_stats = actual_metrics(events, goal_amount, today, include_sim: false, cadence_velocity: cadence_velocity)
+    projected_stats = actual_metrics(events, goal_amount, today, include_sim: true, cadence_velocity: cadence_velocity)
     projected_total = projected_stats[:total]
     simulated_total = projected_total - actual_stats[:total]
     projected_goal_date = projected_goal_date(actual_stats[:velocity_daily], projected_total, goal_amount, today)
@@ -31,10 +32,10 @@ class GoalProjection
     )
   end
 
-  def self.actual_metrics(events, goal_amount, today, include_sim:)
+  def self.actual_metrics(events, goal_amount, today, include_sim:, cadence_velocity:)
     filtered_events = include_sim ? events : events.reject(&:sim)
     total = sum_txn(filtered_events)
-    velocity_daily = daily_velocity(filtered_events)
+    velocity_daily = cadence_velocity || daily_velocity(filtered_events, include_negatives: false)
     projected_goal_date = projected_goal_date(velocity_daily, total, goal_amount, today)
 
     {
@@ -44,7 +45,7 @@ class GoalProjection
     }
   end
 
-  def self.daily_velocity(events)
+  def self.daily_velocity(events, include_negatives:)
     events = events.to_a
     return nil if events.size < 2
 
@@ -54,7 +55,7 @@ class GoalProjection
     range_days = [(last.date - first.date).to_i, 1].max
     return nil if range_days <= 0
 
-    total = sum_positive_txn(events)
+    total = include_negatives ? sum_txn(events) : sum_positive_txn(events)
     (total.to_f / range_days.to_f).round(2)
   end
 
@@ -78,9 +79,19 @@ class GoalProjection
     events.sum { |event| event.txn.to_f }
   end
 
+  def self.cadence_velocity_daily(paycheck_amount, paycheck_frequency_days)
+    return nil if paycheck_amount.blank? || paycheck_frequency_days.blank?
+
+    amount = paycheck_amount.to_f
+    days = paycheck_frequency_days.to_i
+    return nil if amount <= 0 || days <= 0
+
+    (amount / days.to_f).round(2)
+  end
+
   def self.sum_positive_txn(events)
     events.sum { |event| [event.txn.to_f, 0].max }
   end
 
-  private_class_method :actual_metrics, :daily_velocity, :projected_goal_date, :goal_delta_days, :sum_txn, :sum_positive_txn
+  private_class_method :actual_metrics, :daily_velocity, :projected_goal_date, :goal_delta_days, :sum_txn, :sum_positive_txn, :cadence_velocity_daily
 end
