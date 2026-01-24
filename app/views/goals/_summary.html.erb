@@ -2,74 +2,101 @@
 <% actual_total = actual_total.to_f %>
 <% simulated_total = simulated_total.to_f %>
 <% projected_total = projected_total.to_f %>
-<% actual_velocity_monthly = actual_velocity_monthly.presence %>
+<% actual_velocity_daily = actual_velocity_daily.presence %>
 <% projected_goal_date = projected_goal_date.presence %>
 <% actual_projected_goal_date = actual_projected_goal_date.presence %>
 <% projected_goal_delta_days = projected_goal_delta_days.presence %>
+<% projected_velocity_daily = projected_velocity_daily.presence %>
 <% actual_progress = goal_amount.positive? ? [(actual_total / goal_amount) * 100, 100].min : 0 %>
 <% projected_progress = goal_amount.positive? ? [(projected_total / goal_amount) * 100, 100].min : 0 %>
 <% actual_progress = [[actual_progress, 0].max, 100].min %>
 <% projected_progress = [[projected_progress, 0].max, 100].min %>
 
 <section class="grid gap-6 rounded-3xl border border-slate-800 bg-slate-900/60 p-6 shadow-xl shadow-slate-950/40">
-  <div class="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
-    <div>
-      <p class="text-sm text-slate-400">Current balance (actual)</p>
-      <p class="text-3xl font-semibold text-white"><%= number_to_currency(actual_total) %></p>
-    </div>
-    <div>
-      <p class="text-sm text-slate-400">Goal amount</p>
-      <p class="text-3xl font-semibold text-emerald-300"><%= number_to_currency(goal_amount) %></p>
-    </div>
-    <div>
-      <p class="text-sm text-slate-400">Progress (actual)</p>
-      <p class="text-3xl font-semibold text-sky-300"><%= number_to_percentage(actual_progress, precision: 1) %></p>
-    </div>
-    <div>
-      <p class="text-sm text-slate-400">Savings velocity</p>
-      <p class="text-3xl font-semibold text-amber-300">
-        <% if actual_velocity_monthly.present? %>
-          <%= number_to_currency(actual_velocity_monthly) %><span class="text-base text-slate-400">/mo</span>
-        <% else %>
-          <span class="text-base text-slate-500">Not enough data</span>
-        <% end %>
-      </p>
-    </div>
-  </div>
-
-  <div class="mt-2 flex flex-wrap gap-6">
-    <div>
-      <p class="text-sm text-slate-400">Simulated delta</p>
-      <p class="text-3xl font-semibold text-amber-200"><%= number_to_currency(simulated_total) %></p>
-    </div>
-    <div>
-      <p class="text-sm text-slate-400">Projected balance</p>
-      <p class="text-3xl font-semibold text-emerald-200"><%= number_to_currency(projected_total) %></p>
-    </div>
-    <div>
-      <p class="text-sm text-slate-400">Projected goal date</p>
-      <p class="text-3xl font-semibold text-slate-100">
-        <% if projected_goal_date.present? %>
-          <%= projected_goal_date.strftime("%b %-d, %Y") %>
-        <% else %>
-          <span class="text-base text-slate-500">Not enough data</span>
-        <% end %>
-      </p>
-      <% if projected_goal_date.present? && actual_projected_goal_date.present? %>
-        <% delta_days = projected_goal_delta_days.to_i %>
-        <p class="mt-1 text-xs text-slate-500">
-          Actual: <%= actual_projected_goal_date.strftime("%b %-d, %Y") %>
-          <span class="ml-2 <%= delta_days.positive? ? "text-rose-300" : delta_days.negative? ? "text-emerald-300" : "text-slate-400" %>">
-            <% if delta_days.positive? %>
-              <%= delta_days %> days later
-            <% elsif delta_days.negative? %>
-              <%= delta_days.abs %> days sooner
+  <div class="grid gap-6 md:grid-cols-2">
+    <div class="rounded-2xl border border-slate-800 bg-slate-950/40 p-4">
+      <p class="text-xs uppercase tracking-wide text-slate-500">Actual</p>
+      <div class="mt-3 grid gap-4 sm:grid-cols-2">
+        <div>
+          <p class="text-sm text-slate-400">Current balance</p>
+          <p class="text-2xl font-semibold text-white"><%= number_to_currency(actual_total) %></p>
+        </div>
+        <div>
+          <p class="text-sm text-slate-400">Progress</p>
+          <p class="text-2xl font-semibold text-sky-300"><%= number_to_percentage(actual_progress, precision: 1) %></p>
+        </div>
+        <div>
+          <p class="text-sm text-slate-400">Savings velocity</p>
+          <p class="text-2xl font-semibold text-amber-300">
+          <% if actual_velocity_daily.present? %>
+            <%= number_to_currency(actual_velocity_daily * 30) %><span class="text-base text-slate-400">/mo</span>
             <% else %>
-              No change
+              <span class="text-base text-slate-500">Not enough data</span>
             <% end %>
-          </span>
-        </p>
-      <% end %>
+          </p>
+        </div>
+        <div>
+          <p class="text-sm text-slate-400">Projected goal date</p>
+          <p class="text-2xl font-semibold text-slate-100">
+            <% if actual_projected_goal_date.present? %>
+              <%= actual_projected_goal_date.strftime("%b %-d, %Y") %>
+            <% else %>
+              <span class="text-base text-slate-500">Not enough data</span>
+            <% end %>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-slate-800 bg-slate-950/40 p-4">
+      <p class="text-xs uppercase tracking-wide text-slate-500">Projected (Simulated)</p>
+      <div class="mt-3 grid gap-4 sm:grid-cols-2">
+        <div>
+          <p class="text-sm text-slate-400">Simulated delta</p>
+          <p class="text-2xl font-semibold text-amber-200"><%= number_to_currency(simulated_total) %></p>
+        </div>
+        <div>
+          <p class="text-sm text-slate-400">Projected balance</p>
+          <p class="text-2xl font-semibold text-emerald-200"><%= number_to_currency(projected_total) %></p>
+        </div>
+        <div>
+          <p class="text-sm text-slate-400">Projected velocity</p>
+          <p class="text-2xl font-semibold text-amber-200">
+          <% if projected_velocity_daily.present? %>
+            <%= number_to_currency(projected_velocity_daily * 30) %><span class="text-base text-slate-400">/mo</span>
+            <% else %>
+              <span class="text-base text-slate-500">Not enough data</span>
+            <% end %>
+          </p>
+        </div>
+        <div>
+          <p class="text-sm text-slate-400">Projected goal date</p>
+          <p class="text-2xl font-semibold text-slate-100">
+            <% if projected_goal_date.present? %>
+              <%= projected_goal_date.strftime("%b %-d, %Y") %>
+            <% else %>
+              <span class="text-base text-slate-500">Not enough data</span>
+            <% end %>
+          </p>
+        </div>
+        <div>
+          <p class="text-sm text-slate-400">Delta vs actual</p>
+          <% delta_days = projected_goal_delta_days.to_i %>
+          <p class="text-2xl font-semibold <%= delta_days.positive? ? "text-rose-300" : delta_days.negative? ? "text-emerald-300" : "text-slate-300" %>">
+            <% if projected_goal_date.present? && actual_projected_goal_date.present? %>
+              <% if delta_days.positive? %>
+                <%= delta_days %> days later
+              <% elsif delta_days.negative? %>
+                <%= delta_days.abs %> days sooner
+              <% else %>
+                No change
+              <% end %>
+            <% else %>
+              Not enough data
+            <% end %>
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 

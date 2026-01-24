@@ -27,7 +27,8 @@ class GoalsController < ApplicationController
                 actual_total: @actual_total,
                 simulated_total: @simulated_total,
                 projected_total: @projected_total,
-                actual_velocity_monthly: @actual_velocity_monthly,
+                actual_velocity_daily: @actual_velocity_daily,
+                projected_velocity_daily: @projected_velocity_daily,
                 actual_projected_goal_date: @actual_projected_goal_date,
                 projected_goal_date: @projected_goal_date,
                 projected_goal_delta_days: @projected_goal_delta_days
@@ -60,7 +61,8 @@ class GoalsController < ApplicationController
     @actual_total = projection.actual_total
     @simulated_total = projection.simulated_total
     @projected_total = projection.projected_total
-    @actual_velocity_monthly = projection.actual_velocity_monthly
+    @actual_velocity_daily = projection.actual_velocity_daily
+    @projected_velocity_daily = projection.projected_velocity_daily
     @actual_projected_goal_date = projection.actual_projected_goal_date
     @projected_goal_date = projection.projected_goal_date
     @projected_goal_delta_days = projection.projected_goal_delta_days
